@@ -20,6 +20,9 @@ public class ClothingItem {
 
     private int wearCount;
 
+    /**
+     * Creates a new clothing item.
+     */
     public ClothingItem(String name,
                         Category category,
                         Color color,
@@ -28,19 +31,57 @@ public class ClothingItem {
                         BigDecimal price,
                         String imagePath) {
 
+        this(
+                UUID.randomUUID(),
+                name,
+                category,
+                color,
+                seasons,
+                brand,
+                price,
+                imagePath,
+                0
+        );
+    }
+
+    /**
+     * Restores a previously saved clothing item.
+     */
+    public ClothingItem(UUID id,
+                        String name,
+                        Category category,
+                        Color color,
+                        Set<Season> seasons,
+                        String brand,
+                        BigDecimal price,
+                        String imagePath,
+                        int wearCount) {
+
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Invalid clothing name");
+            throw new IllegalArgumentException(
+                    "Invalid clothing name"
+            );
         }
 
         if (price == null || price.signum() < 0) {
-            throw new IllegalArgumentException("Invalid price");
+            throw new IllegalArgumentException(
+                    "Invalid price"
+            );
         }
 
         if (seasons == null || seasons.isEmpty()) {
-            throw new IllegalArgumentException("At least one season is required");
+            throw new IllegalArgumentException(
+                    "At least one season is required"
+            );
         }
 
-        this.id = UUID.randomUUID();
+        if (wearCount < 0) {
+            throw new IllegalArgumentException(
+                    "Wear count cannot be negative"
+            );
+        }
+
+        this.id = Objects.requireNonNull(id);
         this.name = name.trim();
         this.category = Objects.requireNonNull(category);
         this.color = Objects.requireNonNull(color);
@@ -48,8 +89,9 @@ public class ClothingItem {
         this.brand = Objects.requireNonNull(brand);
         this.price = price;
         this.imagePath = Objects.requireNonNull(imagePath);
-        this.wearCount = 0;
+        this.wearCount = wearCount;
     }
+
 
     public UUID getId() {
         return id;
