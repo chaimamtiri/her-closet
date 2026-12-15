@@ -35,6 +35,7 @@ public class HerClosetServer {
     private final ClosetStatistics closetStatistics;
     private final OutfitStatistics outfitStatistics;
     private final Gson gson;
+    private final ClosetController closetController;
 
     public HerClosetServer() throws IOException {
 
@@ -59,6 +60,11 @@ public class HerClosetServer {
         this.server = HttpServer.create(
                 new InetSocketAddress(HOST, PORT),
                 0
+        );
+
+        this.closetController = new ClosetController(
+                closet,
+                repository
         );
 
         configureRoutes();
@@ -92,6 +98,16 @@ public class HerClosetServer {
                 return;
             }
 
+            String requestPath = exchange.getRequestURI().getPath();
+
+            if (requestPath.equals("/api/closet")
+                    || requestPath.startsWith("/api/closet/")) {
+
+                closetController.handle(exchange);
+
+                return;
+            }
+
             if (!exchange.getRequestMethod().equals("GET")) {
 
                 exchange.getResponseHeaders()
@@ -114,7 +130,7 @@ public class HerClosetServer {
 
                 case "/api/health" -> handleHealth(exchange);
 
-                case "/api/closet" -> handleCloset(exchange);
+                
 
                 case "/api/statistics" ->
                         handleStatistics(exchange);
@@ -143,18 +159,7 @@ public class HerClosetServer {
         sendJson(exchange, 200, response);
     }
 
-    /**
-     * Returns all clothing items.
-     */
-    private void handleCloset(
-            HttpExchange exchange) throws IOException {
-
-        sendJson(
-                exchange,
-                200,
-                closet.getAllItems()
-        );
-    }
+    
 
     /**
      * Returns wardrobe statistics.
