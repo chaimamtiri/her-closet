@@ -5,3 +5,5 @@ target/
 *.class
 data/
 .env
+
+lib/
