@@ -37,6 +37,7 @@ public class HerClosetServer {
     private final Gson gson;
     private final ClosetController closetController;
     private final OutfitController outfitController;
+    private final StatisticsController statisticsController;
 
     public HerClosetServer() throws IOException {
 
@@ -73,6 +74,11 @@ public class HerClosetServer {
                 closet
         );
 
+        this.statisticsController = new StatisticsController(
+                closetStatistics,
+                outfitStatistics
+        );
+
         configureRoutes();
     }
 
@@ -105,6 +111,14 @@ public class HerClosetServer {
             }
 
             String requestPath = exchange.getRequestURI().getPath();
+
+            if (requestPath.equals("/api/statistics")
+                    || requestPath.startsWith("/api/statistics/")) {
+
+                statisticsController.handle(exchange);
+
+                return;
+            }
 
             if (requestPath.equals("/api/outfits")
                     || requestPath.startsWith("/api/outfits/")) {
@@ -146,8 +160,7 @@ public class HerClosetServer {
 
                 
 
-                case "/api/statistics" ->
-                        handleStatistics(exchange);
+                
 
                 default -> sendJson(
                         exchange,
@@ -175,71 +188,7 @@ public class HerClosetServer {
 
     
 
-    /**
-     * Returns wardrobe statistics.
-     */
-    private void handleStatistics(
-            HttpExchange exchange) throws IOException {
-
-        Map<String, Object> stats = new LinkedHashMap<>();
-
-        stats.put(
-                "totalItems",
-                closetStatistics.getTotalItems()
-        );
-
-        stats.put(
-                "totalValue",
-                closetStatistics.getTotalValue()
-        );
-
-        stats.put(
-                "averagePrice",
-                closetStatistics.getAveragePrice()
-        );
-
-        stats.put(
-                "usagePercentage",
-                closetStatistics.getUsagePercentage()
-        );
-
-        stats.put(
-                "neverWornItems",
-                closetStatistics.getNeverWornCount()
-        );
-
-        stats.put(
-                "totalWearCount",
-                closetStatistics.getTotalWearCount()
-        );
-
-        stats.put(
-                "totalOutfits",
-                outfitStatistics.getTotalOutfits()
-        );
-
-        stats.put(
-                "favoriteOutfits",
-                outfitStatistics.getFavoriteCount()
-        );
-
-        stats.put(
-                "colors",
-                closetStatistics.getColorDistribution()
-        );
-
-        stats.put(
-                "categories",
-                closetStatistics.getCategoryDistribution()
-        );
-
-        stats.put(
-                "brands",
-                closetStatistics.getBrandDistribution()
-        );
-
-        sendJson(exchange, 200, stats);
-    }
+    
 
     /**
      * Temporary landing page.
