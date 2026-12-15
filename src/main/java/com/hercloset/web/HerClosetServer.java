@@ -36,6 +36,7 @@ public class HerClosetServer {
     private final OutfitStatistics outfitStatistics;
     private final Gson gson;
     private final ClosetController closetController;
+    private final OutfitController outfitController;
 
     public HerClosetServer() throws IOException {
 
@@ -65,6 +66,11 @@ public class HerClosetServer {
         this.closetController = new ClosetController(
                 closet,
                 repository
+        );
+
+        this.outfitController = new OutfitController(
+                outfitManager,
+                closet
         );
 
         configureRoutes();
@@ -99,6 +105,14 @@ public class HerClosetServer {
             }
 
             String requestPath = exchange.getRequestURI().getPath();
+
+            if (requestPath.equals("/api/outfits")
+                    || requestPath.startsWith("/api/outfits/")) {
+
+                outfitController.handle(exchange);
+
+                return;
+            }
 
             if (requestPath.equals("/api/closet")
                     || requestPath.startsWith("/api/closet/")) {
